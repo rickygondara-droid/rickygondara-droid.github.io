@@ -1,0 +1,31 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>कपड़े बचाओ</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#31477a">
+<style>
+body{margin:0;background:#31477a;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:16px;touch-action:manipulation}
+h1{margin:4px}#g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:400px;margin:14px auto}
+#g button{aspect-ratio:1;border:0;border-top:4px solid #222;border-radius:12px;font-size:2.6rem;background:#dbe8ff}
+#g button:empty{opacity:.25}
+#s,#w{font-size:1.2rem;margin:10px}b{display:inline-block;width:1.2em;height:1.2em;border-radius:50%;vertical-align:middle}
+#go{font:inherit;font-size:1.2rem;border:0;border-radius:30px;padding:12px 30px;background:#ffd23f;color:#222}
+</style></head><body>
+<h1>कपड़े बचाओ 🌧️</h1><div id="s"></div><div id="w">सिर्फ़ अपने रंग के कपड़े टैप करें</div><div id="g"></div><button id="go">खेलें</button>
+<script>
+const C=['#e63946','#2a9d4b','#f59f00'],I=['👕','👖','👗','🧦','🧣'],$=i=>document.getElementById(i);
+let score,life,mine,timer,on=false,tick,best=0;
+try{best=+localStorage.getItem('best')||0}catch(e){}
+const r=n=>Math.random()*n|0;
+const cells=[...Array(9)].map(()=>{const b=document.createElement('button');$('g').append(b);b.onclick=()=>tap(b);return b});
+function hud(){$('s').textContent=`बचाए: ${score}  |  रिकॉर्ड: ${best}  |  ${'❤️'.repeat(life)}`}
+function colour(){mine=r(3);$('w').innerHTML=`आपका रंग: <b style="background:${C[mine]}"></b>`}
+function empty(b){b.textContent='';b.c=null;b.style.background=''}
+function tap(b){if(!on||b.c==null)return;if(b.c===mine){score++;if(score%10==0){colour();cells.forEach(empty)}}else life--;empty(b);check()}
+function check(){if(score>best){best=score;try{localStorage.setItem('best',best)}catch(e){}}hud();if(life<1){on=false;clearTimeout(timer);$('w').textContent='कपड़े भीग गए! स्कोर: '+score;$('go').hidden=false}}
+function step(){
+ tick++;
+ cells.forEach(b=>{if(b.c!=null&&--b.t<=0){if(b.c===mine)life--;empty(b)}});
+ const free=cells.filter(b=>b.c==null);
+ if(free.length){const b=free[r(free.length)];b.c=Math.random()<.55?mine:r(3);b.t=4;b.textContent=I[r(5)];b.style.background=C[b.c]}
+ check();if(on)timer=setTimeout(step,Math.max(450,950-score*10))
+}
+$('go').onclick=()=>{score=0;life=3;tick=0;on=true;$('go').hidden=true;cells.forEach(empty);colour();step()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
